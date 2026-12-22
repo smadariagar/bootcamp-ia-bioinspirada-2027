@@ -421,12 +421,13 @@ class Fase0App:
 
         self.running = False
         self.fps = 20
+        self.show_rays = True
         self.ff_thread = None
         self.ff_total = 0
         self.ff_left = 0
         self.ff_lock = threading.Lock()
 
-        root.title('Bootcamp IA Bioinspirada — Fase 0: Conway Clásico (B3/S23) + Vehículo 2D')
+        root.title('Bootcamp IA Bioinspirada - Fase 0: Conway Clásico (B3/S23) + Vehículo 2D')
         root.configure(bg=BG)
 
         style = ttk.Style()
@@ -435,13 +436,27 @@ class Fase0App:
         except Exception:
             pass
         style.configure('.', background=PANEL, foreground=TXT, fieldbackground='#21262d')
+        style.configure(
+            'TCombobox',
+            fieldbackground='#21262d',
+            background='#30363d',
+            foreground=TXT,
+            arrowcolor=TXT,
+        )
+        style.map(
+            'TCombobox',
+            fieldbackground=[('readonly', '#21262d')],
+            selectbackground=[('readonly', '#21262d')],
+            selectforeground=[('readonly', TXT)],
+            foreground=[('readonly', TXT)],
+        )
 
         outer = tk.Frame(root, bg=BG)
         outer.pack(fill='both', expand=True, padx=10, pady=8)
 
         tk.Label(
             outer, bg=BG, fg=TXT, font=('Helvetica', 13, 'bold'), anchor='w',
-            text='Fase 0 — Línea base: Juego de la Vida de Conway (B3/S23) + Vehículo de Braitenberg'
+            text='Fase 0 - Línea base: Juego de la Vida de Conway (B3/S23) + Vehículo de Braitenberg'
         ).pack(fill='x', pady=(0, 4))
 
         top = tk.Frame(outer, bg=BG)
@@ -473,11 +488,11 @@ class Fase0App:
 
         legend = (
             "Guía visual de la grilla:\n"
-            "• Verde brillante: celda viva (1)\n"
-            "• Naranja: estímulo sensorial inyectado\n"
-            "• Fondo azul: elipses de entrada sensorial\n"
-            "• Cuadrante sup. der.: zona motora Der (f1)\n"
-            "• Cuadrante inf. izq.: zona motora Izq (f2)\n\n"
+            "- Verde brillante: celda viva (1)\n"
+            "- Naranja: estímulo sensorial inyectado\n"
+            "- Fondo azul: elipses de entrada sensorial\n"
+            "- Cuadrante sup. der.: zona motora Der (f1)\n"
+            "- Cuadrante inf. izq.: zona motora Izq (f2)\n\n"
             "Experimentos sugeridos (Fase 0):\n"
             "1. Alterna Cableado (evita vs. embiste)\n"
             "2. Cambia Densidad inicial y observa si\n"
@@ -558,12 +573,13 @@ class Fase0App:
 
         s = self.tk.Scale(
             box, from_=lo, to=hi, resolution=res, orient='horizontal', variable=var,
-            command=on_change, showvalue=0, length=width, bg=PANEL, fg=TXT,
-            troughcolor='#21262d', highlightthickness=0, sliderrelief='flat',
-            activebackground=ACCENT, bd=0
+            command=on_change, showvalue=0, length=width,
+            bg='#30363d', fg=TXT, troughcolor='#0d1117',
+            highlightthickness=0, sliderrelief='raised', bd=1,
+            activebackground=ACCENT
         )
-        s.pack(side='left')
-        vl.pack(side='left', padx=(2, 0))
+        s.pack(side='left', padx=(4, 0))
+        vl.pack(side='left', padx=(4, 0))
         return var
 
     def _combo(self, parent, label, options, value, cb, width=20):
@@ -584,10 +600,10 @@ class Fase0App:
         panel.pack(fill='x', pady=(6, 0), ipadx=4, ipady=4)
 
         r1 = self._row(panel)
-        self.play_btn = self._btn(r1, '▶ Iniciar', self.toggle_run, primary=True)
+        self.play_btn = self._btn(r1, '> Iniciar', self.toggle_run, primary=True)
         self._btn(r1, 'Paso', lambda: (not self.running) and (s.advance(), self.draw(), self.update_hud()))
-        self._btn(r1, '↺ Reiniciar', self.do_reset)
-        self._btn(r1, '⏩ +1.000 pasos', lambda: self.fast_forward(1000))
+        self._btn(r1, 'Reiniciar', self.do_reset)
+        self._btn(r1, '>> +1.000 pasos', lambda: self.fast_forward(1000))
         self.ff_status = self.tk.Label(r1, text='paso 0', bg=PANEL, fg=MUTED, font=('Helvetica', 9))
         self.ff_status.pack(side='left', padx=8)
 
@@ -605,6 +621,7 @@ class Fase0App:
 
         r2 = self._row(panel)
         self._toggle(r2, 'Input Sensorial', lambda: s.sens_feedback, lambda v: setattr(s, 'sens_feedback', v))
+        self._toggle(r2, 'Rayos', lambda: self.show_rays, self._set_show_rays)        
         self._slider(r2, 'Densidad inicial', 5, 80, 5, int(s.seed_frac * 100),
                      self._set_seed_frac, fmt=lambda v: f'{int(v)}%')
         self._slider(r2, 'Ganancia Sens.', 0.25, 3.0, 0.25, s.sens_gain,
@@ -619,13 +636,13 @@ class Fase0App:
 
     def stop_run(self):
         self.running = False
-        self.play_btn.config(text='▶ Iniciar')
+        self.play_btn.config(text='> Iniciar')
 
     def toggle_run(self):
         if self._busy():
             return
         self.running = not self.running
-        self.play_btn.config(text='⏸  Pausar' if self.running else '▶ Iniciar')
+        self.play_btn.config(text='|| Pausar' if self.running else '> Iniciar')
 
     def do_reset(self):
         if self._busy():
@@ -644,13 +661,18 @@ class Fase0App:
         self.sim.seed_frac = float(val) / 100.0
         self.do_reset()
 
+    def _set_show_rays(self, val):
+        self.show_rays = val
+        if not self._busy():
+            self.draw()
+
     def fast_forward(self, n):
         if self._busy():
             return
         self.stop_run()
         self.ff_total = n
         self.ff_left = n
-        self.ff_status.config(text='avanzando… 0%')
+        self.ff_status.config(text='avanzando... 0%')
 
         def work():
             left = n
@@ -671,7 +693,7 @@ class Fase0App:
             left = self.ff_left
         if self._busy():
             pct = int(round((self.ff_total - left) / self.ff_total * 100))
-            self.ff_status.config(text=f'avanzando… {pct}%')
+            self.ff_status.config(text=f'avanzando... {pct}%')
             self.root.after(100, self._poll_ff)
         else:
             self.ff_status.config(text=f'paso {self.sim.step}')
@@ -751,8 +773,10 @@ class Fase0App:
         plot_curve(self.sim.rate_der_hist, '#ffa657', width=2.0)
         plot_curve(self.sim.rate_izq_hist, '#39d353', width=2.0)
 
-        cv.create_text(W - 6, 12, text='— Der (f1)  — Izq (f2)  — Global',
-                       fill=TXT, anchor='e', font=('Helvetica', 8))
+        # Leyenda con color correspondiente a cada curva
+        cv.create_text(W - 155, 12, text='Der (f1)', fill='#ffa657', anchor='e', font=('Helvetica', 8, 'bold'))
+        cv.create_text(W - 78, 12, text='Izq (f2)', fill='#39d353', anchor='e', font=('Helvetica', 8, 'bold'))
+        cv.create_text(W - 8, 12, text='Global', fill='#8b949e', anchor='e', font=('Helvetica', 8, 'bold'))
 
     def draw(self):
         s = self.sim
@@ -770,15 +794,16 @@ class Fase0App:
                 pts.extend((x * AS, y * AS))
             cv.create_line(*pts, fill='#2f6fa8', width=1.2, tags='ov')
 
-        for a in range(NRAY):
-            ang = s.car_dir + SENSOR_ANGLES[a]
-            d = s.last_dist[a]
-            ex = s.car_x + math.cos(ang) * d
-            ey = s.car_y + math.sin(ang) * d
-            inten = max(0.0, 1.0 - d / MAXR)
-            g = int(60 + 150 * inten)
-            cv.create_line(s.car_x * AS, s.car_y * AS, ex * AS, ey * AS,
-                           fill=f'#{g // 3:02x}{g:02x}ff', width=1, tags='ov')
+        if self.show_rays:
+            for a in range(NRAY):
+                ang = s.car_dir + SENSOR_ANGLES[a]
+                d = s.last_dist[a]
+                ex = s.car_x + math.cos(ang) * d
+                ey = s.car_y + math.sin(ang) * d
+                inten = max(0.0, 1.0 - d / MAXR)
+                g = int(60 + 150 * inten)
+                cv.create_line(s.car_x * AS, s.car_y * AS, ex * AS, ey * AS,
+                               fill=f'#{g // 3:02x}{g:02x}ff', width=1, tags='ov')
 
         cd, sd = math.cos(s.car_dir), math.sin(s.car_dir)
         pts = []
