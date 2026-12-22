@@ -21,6 +21,42 @@ El objetivo previo al bootcamp es dejar el entorno funcionando y explorar el sim
 
 ---
 
+## Cómo funciona el simulador (reglas y guía visual)
+
+El simulador acopla en **lazo cerrado** un vehículo 2D con una grilla de **40×40 celdas** (1.600 unidades) que evoluciona según el Juego de la Vida clásico de Conway:
+
+$$\text{Entorno 2D} \longrightarrow \text{7 sensores de distancia} \longrightarrow \text{Grilla de Conway (B3/S23)} \longrightarrow \text{Zonas motoras} \longrightarrow \text{Movimiento del vehículo}$$
+
+### 1. Reglas del Juego de la Vida (`B3/S23`)
+
+Cada celda de la grilla tiene solo dos estados —**muerta (`0`)** o **viva (`1`)**— y en cada paso actualiza su estado mirando únicamente a sus **8 vecinos inmediatos** (vecindario de Moore). La notación **`B3/S23`** (*Birth / Survival*) resume las dos reglas clásicas:
+
+- **`B3` (Nacimiento):** una celda muerta (`0`) **nace** (pasa a `1`) si tiene exactamente **3** vecinos vivos.
+- **`S23` (Supervivencia):** una celda viva (`1`) **sobrevive** si tiene **2 o 3** vecinos vivos. Con menos de 2 (soledad) o más de 3 (sobrepoblación), **muere** (pasa a `0`).
+
+### 2. Mapa visual de la grilla 40×40
+
+El fondo coloreado de la grilla muestra dónde entran las señales de los sensores y desde dónde se leen las salidas que mueven las ruedas:
+
+| Color en la grilla | Qué representa | Función en el vehículo |
+| :--- | :--- | :--- |
+| **Fondo café / naranja oscuro** *(cuadrante superior derecho)* | **Zona motora derecha (`f1`)** | El porcentaje de celdas activas aquí define la velocidad de la **rueda derecha**. |
+| **Fondo verde oscuro** *(cuadrante inferior izquierdo)* | **Zona motora izquierda (`f2`)** | El porcentaje de celdas activas aquí define la velocidad de la **rueda izquierda**. |
+| **Zonas y óvalos de fondo azul** | **Áreas de entrada sensorial** | Reciben las señales de los **7 rayos sensores** del vehículo (`+30°, +45°, +90°` en la franja derecha; `-30°, -45°, -90°` en la franja izquierda; y el sensor frontal `0°` en los dos óvalos centrales). |
+| **Fondo negro** | **Espacio libre de la grilla** | No recibe sensores ni mueve ruedas directamente, pero permite propagar patrones de Conway. |
+| **Cuadrados verdes brillantes** | **Celdas vivas (`1`)** | Celdas que nacieron o sobrevivieron por la dinámica interna de Conway (`B3/S23`). |
+| **Cuadrados naranjas brillantes** | **Estímulo sensorial inyectado** | Celdas encendidas en ese paso porque un rayo detectó un obstáculo o borde cercano. Solo aparecen dentro de las zonas azules, con probabilidad proporcional a la cercanía (topada en `45%` para evitar muerte instantánea por sobrepoblación). |
+
+### 3. Vehículo, sensores y cableado de Braitenberg
+
+- **Arena cuadrada (`1000×1000`):** poblada de obstáculos configurables (cruces, diagonales, cuadrados y puntos) cuyo tamaño puede ajustarse con la barra **`Tam. Obst.` (`1x` a `5x`)**.
+- **7 rayos sensitivos:** proyectan hasta `160` unidades de alcance (`0°`, `±30°`, `±45°`, `±90°`). Se vuelven más brillantes cuando un obstáculo está cerca y puedes mostrarlos u ocultarlos visualmente con el botón **`Rayos: ON / OFF`** sin afectar el sensado real.
+- **Cableado:**
+  - **Ipsilateral (evita):** cuando aumenta la actividad en un lado (`f1` o `f2`), el vehículo gira en sentido contrario para esquivar el obstáculo.
+  - **Contralateral (embiste):** invierte el giro y hace que el vehículo vire hacia el obstáculo detectado.
+
+---
+
 ## Opción A: Ejecutar en Google Colab (sin instalar nada)
 
 Haz clic en el botón para abrir el cuaderno directamente en tu navegador:
@@ -189,9 +225,10 @@ Se abrirá la ventana interactiva con la arena 2D, la grilla de Conway 40×40 y 
   ```bash
   python conway_base.py --headless 2000
   ```
+  *(También acepta opciones como `--wiring contra`, `--obs-size 3`, `--seed-frac 0.4` o `--no-feedback`.)*
 * **Ejecutar el cuaderno localmente (Jupyter / VS Code):**
   * Desde terminal: ejecuta `jupyter notebook Fase0_Explorar.ipynb`.
-  * Desde **VS Code**: abre la carpeta `bootcamp-ia-bioinspirada-2027`, presiona `Ctrl + Shift + P` (macOS: `Cmd + Shift + P`), busca **`Python: Select Interpreter`** y elige **`bootcamp-bioia`** (o `.venv`). Luego puedes correr `conway_base.py` con el botón ▶ o abrir `Fase0_Explorar.ipynb` directamente.
+  * Desde **VS Code**: abre la carpeta `bootcamp-ia-bioinspirada-2027`, presiona `Ctrl + Shift + P` (macOS: `Cmd + Shift + P`), busca **`Python: Select Interpreter`** y elige **`bootcamp-bioia`** (o `.venv`). Al abrir `Fase0_Explorar.ipynb`, selecciona también **`bootcamp-bioia`** en el botón **Select Kernel** (esquina superior derecha del cuaderno).
 
 ---
 
@@ -199,6 +236,6 @@ Se abrirá la ventana interactiva con la arena 2D, la grilla de Conway 40×40 y 
 
 Una vez que tengas el simulador corriendo, prueba estos 3 experimentos breves y anota tus observaciones para el Día 1:
 
-1. **Cableado de Braitenberg:** alterna entre *Ipsilateral (evita)* y *Contralateral (embiste)* y observa cómo cambia la reacción del vehículo frente a los obstáculos.
+1. **Cableado de Braitenberg y obstáculos:** alterna entre *Ipsilateral (evita)* y *Contralateral (embiste)*, prueba cambiar el tamaño de los obstáculos (`Tam. Obst.`) y observa cómo los rayos sensores inyectan actividad naranja en las zonas azules.
 2. **Densidad inicial y viabilidad:** varía el porcentaje inicial de celdas activas (`5%`, `30%`, `75%`) y observa si la regla clásica `B3/S23` logra sostener actividad o tiende a extinguirse/estancarse.
 3. **Lazo abierto vs. cerrado:** apaga el botón *Input Sensorial* para distinguir la dinámica espontánea de Conway de la respuesta gatillada por el entorno.

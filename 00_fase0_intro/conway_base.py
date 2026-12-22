@@ -75,6 +75,7 @@ class ConwayBaseSim:
         self.seed_frac = 0.30       # Fracción inicial de celdas activas en la grilla
         self.field_type = 'mixto'   # 'mixto', 'todas', 'cruz', 'diag', 'cuad', 'punto'
         self.obj_sep = 85           # Separación entre obstáculos
+        self.obs_size = 1           # Escala de tamaño de los obstáculos (1..5)
         self.car_speed = 14.0       # Velocidad base del vehículo
         self.sense_r = 2            # Radio de dilatación para detección de obstáculos
         self.sens_gain = 1.5        # Ganancia de los sensores de proximidad
@@ -107,7 +108,6 @@ class ConwayBaseSim:
         self.obstacle = np.zeros((PLANE, PLANE), dtype=np.uint8)
         self.obs_x = np.zeros(0, dtype=np.int32)
         self.obs_y = np.zeros(0, dtype=np.int32)
-        self._obs_list = []
         self._obs_dirty = True
         self._dilated = None
         self._ds = np.arange(RAYSTEP, MAXR + 1, RAYSTEP, dtype=np.float64)
@@ -139,34 +139,33 @@ class ConwayBaseSim:
     # -----------------------------------------------------------------
     # B. ENTORNO 2D (ARENA CUADRADA 1000x1000 Y OBSTÁCULOS)
     # -----------------------------------------------------------------
-    def _paint(self, x, y, obs_type):
-        xi, yi = _round(x), _round(y)
-        if 0 <= xi < PLANE and 0 <= yi < PLANE and self.obstacle[yi, xi] == 0:
-            self.obstacle[yi, xi] = obs_type
-            self._obs_list.append((xi, yi))
+    def _paint_rect(self, x0, y0, w, h, obs_type):
+        x1 = max(0, _round(x0))
+        y1 = max(0, _round(y0))
+        x2 = min(PLANE, _round(x0 + w))
+        y2 = min(PLANE, _round(y0 + h))
+        if x1 < x2 and y1 < y2:
+            self.obstacle[y1:y2, x1:x2] = obs_type
 
     def _place_figure(self, kind, cx, cy):
+        s = max(1, int(self.obs_size))
         if kind == 'diag':
             for i in range(12):
-                self._paint(cx + i, cy + i, 2)
+                self._paint_rect(cx + i * s, cy + i * s, s, s, 2)
         elif kind == 'cuad':
-            for d in range(4):
-                self._paint(cx + d, cy, 4)
-                self._paint(cx + d, cy + 3, 4)
-            for d in (1, 2):
-                self._paint(cx, cy + d, 4)
-                self._paint(cx + 3, cy + d, 4)
+            self._paint_rect(cx, cy, 4 * s, s, 4)
+            self._paint_rect(cx, cy + 3 * s, 4 * s, s, 4)
+            self._paint_rect(cx, cy, s, 4 * s, 4)
+            self._paint_rect(cx + 3 * s, cy, s, 4 * s, 4)
         elif kind == 'cruz':
-            for d in range(-3, 4):
-                self._paint(cx + 3, cy + 3 + d, 1)
-            for d in (-3, -2, -1, 1, 2):
-                self._paint(cx + 3 + d, cy + 3, 1)
+            self._paint_rect(cx + 3 * s, cy, s, 7 * s, 1)
+            self._paint_rect(cx, cy + 3 * s, 7 * s, s, 1)
         else:
-            self._paint(cx, cy, 3)
+            p = 2 * s - 1
+            self._paint_rect(cx, cy, p, p, 3)
 
     def build_field(self):
         self.obstacle.fill(0)
-        self._obs_list = []
 
         presets = {
             'mixto': ['cruz', 'diag', 'punto'],
@@ -179,19 +178,19 @@ class ConwayBaseSim:
         while cy < PLANE - 30:
             cx = 60
             while cx < PLANE - 30:
-                # Dejar despejado el centro para el punto de partida del vehículo
-                if abs(cx - PLANE * 0.5) > 55 or abs(cy - PLANE * 0.5) > 55:
-                    self._place_figure(kinds[k % len(kinds)], cx, cy)
-                    k += 1
+                self._place_figure(kinds[k % len(kinds)], cx, cy)
+                k += 1
                 cx += self.obj_sep
             cy += self.obj_sep
 
-        if self._obs_list:
-            arr = np.array(self._obs_list, dtype=np.int32)
-            self.obs_x, self.obs_y = arr[:, 0], arr[:, 1]
-        else:
-            self.obs_x = np.zeros(0, dtype=np.int32)
-            self.obs_y = np.zeros(0, dtype=np.int32)
+        # Dejar despejado el centro para el punto de partida del vehículo
+        c = PLANE // 2
+        r_clear = CAR_R + 25
+        self.obstacle[c - r_clear:c + r_clear, c - r_clear:c + r_clear] = 0
+
+        ys, xs = np.nonzero(self.obstacle)
+        self.obs_x = xs.astype(np.int32)
+        self.obs_y = ys.astype(np.int32)
 
         self._obs_dirty = True
         self._rebuild_dilated()
@@ -357,6 +356,10 @@ class ConwayBaseSim:
         self.last_ext_stim = np.zeros(M, dtype=np.uint8)
 
         self.reset_car()
+        self.last_dist = [
+            self.ray_dist(self.car_x, self.car_y, self.car_dir + ang)
+            for ang in SENSOR_ANGLES
+        ]
         self.step = 0
         self.crash_obj = 0
         self.crash_border = 0
@@ -618,6 +621,8 @@ class Fase0App:
              ('diag', 'Diagonales'), ('cuad', 'Cuadrados'), ('punto', 'Puntos')],
             s.field_type, self._set_field, width=12
         )
+        self._slider(r1, 'Tam. Obst.', 1, 5, 1, s.obs_size,
+                     self._set_obs_size, width=75, fmt=lambda v: f'{int(v)}x')
 
         r2 = self._row(panel)
         self._toggle(r2, 'Input Sensorial', lambda: s.sens_feedback, lambda v: setattr(s, 'sens_feedback', v))
@@ -658,7 +663,17 @@ class Fase0App:
         self.do_reset()
 
     def _set_seed_frac(self, val):
-        self.sim.seed_frac = float(val) / 100.0
+        new_frac = float(val) / 100.0
+        if abs(new_frac - self.sim.seed_frac) < 1e-9:
+            return
+        self.sim.seed_frac = new_frac
+        self.do_reset()
+
+    def _set_obs_size(self, val):
+        new_size = int(val)
+        if new_size == self.sim.obs_size:
+            return
+        self.sim.obs_size = new_size
         self.do_reset()
 
     def _set_show_rays(self, val):
@@ -842,19 +857,21 @@ def run_headless(sim, steps, report_every=1000):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Fase 0 — Conway Clásico (B3/S23) + Vehículo 2D')
+    ap = argparse.ArgumentParser(description='Fase 0 - Conway Clásico (B3/S23) + Vehículo 2D')
     ap.add_argument('--headless', type=int, metavar='PASOS', help='Ejecuta N pasos por consola sin GUI')
     ap.add_argument('--seed', type=int, default=12345)
     ap.add_argument('--seed-frac', type=float, default=0.30, help='Densidad inicial de celdas vivas (0.05..0.90)')
     ap.add_argument('--wiring', default='ipsi', choices=['ipsi', 'contra'])
     ap.add_argument('--field', default='mixto', choices=['mixto', 'todas', 'cruz', 'diag', 'cuad', 'punto'])
     ap.add_argument('--no-feedback', action='store_true', help='Desactiva la entrada sensorial')
+    ap.add_argument('--obs-size', type=int, default=1, help='Escala de tamaño de obstáculos (1..5)')
     args = ap.parse_args()
 
     sim = ConwayBaseSim(seed=args.seed)
     sim.seed_frac = args.seed_frac
     sim.wiring = args.wiring
     sim.field_type = args.field
+    sim.obs_size = max(1, min(5, args.obs_size))
     if args.no_feedback:
         sim.sens_feedback = False
     sim.reset()
