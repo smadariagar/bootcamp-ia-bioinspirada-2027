@@ -37,9 +37,9 @@ Una vez abierto, presiona **Entorno de ejecución → Ejecutar todas** (o corre 
 
 Para trabajar cómodo durante el bootcamp recomendamos:
 
-* **Editor de código:** [Visual Studio Code (VS Code)](https://code.visualstudio.com/) con la extensión oficial de **Python** (si ya usas PyCharm, Spyder, Cursor, Neovim u otro editor que prefieras, funciona exactamente igual).
-* **Git** (para clonar el repositorio y recibir actualizaciones con `git pull`). *Si prefieres no instalar Git, abajo tienes la opción de descarga directa en `.zip`.*
-* **Miniconda** (gestor ligero de entornos de Python que instala todo sin conflictos de versiones). *Si prefieres no usar Conda, abajo tienes la alternativa con Python estándar (`venv` + `pip`).*
+- **Editor de código:** [Visual Studio Code (VS Code)](https://code.visualstudio.com/) con la extensión oficial de **Python** (si ya usas PyCharm, Spyder, Cursor, Neovim u otro editor que prefieras, funciona exactamente igual).
+- **Git** (para clonar el repositorio y recibir actualizaciones con `git pull`). *Si prefieres no instalar Git, abajo tienes la opción de descarga directa en `.zip`.*
+- **Miniconda** (gestor ligero de entornos de Python que instala todo sin conflictos de versiones). *Si prefieres no usar Conda, abajo tienes la alternativa con Python estándar (`venv` + `pip`).*
 
 #### Cómo instalar Git y Miniconda según tu sistema operativo
 
@@ -70,51 +70,34 @@ Para trabajar cómodo durante el bootcamp recomendamos:
 </details>
 
 <details>
-<summary><b>Linux — Ubuntu / Debian</b></summary>
+<summary><b>Linux</b></summary>
 
-1. **Git:**
-   ```bash
-   sudo apt update
-   sudo apt install -y git curl
-   ```
-2. **Miniconda:**
-   ```bash
-   curl -O [https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh)
-   bash Miniconda3-latest-Linux-x86_64.sh
-   ```
-   Acepta inicializar Conda al final de la instalación, luego cierra y vuelve a abrir tu terminal (o ejecuta `source ~/.bashrc`).
+#### 1. Instalar Git según tu distribución
 
-</details>
+* **Ubuntu / Debian:**
+  ```bash
+  sudo apt update
+  sudo apt install -y git curl
+  ```
 
-<details>
-<summary><b>Linux — Fedora</b></summary>
+* **Fedora:**
+  ```bash
+  sudo dnf install -y git curl
+  ```
 
-1. **Git:**
-   ```bash
-   sudo dnf install -y git curl
-   ```
-2. **Miniconda:**
-   ```bash
-   curl -O [https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh)
-   bash Miniconda3-latest-Linux-x86_64.sh
-   ```
-   Acepta inicializar Conda al final de la instalación, luego cierra y vuelve a abrir tu terminal (o ejecuta `source ~/.bashrc`).
+* **Arch Linux:**
+  ```bash
+  sudo pacman -S --needed git curl
+  ```
 
-</details>
+#### 2. Instalar Miniconda (igual para todas las distribuciones)
 
-<details>
-<summary><b>Linux — Arch Linux (y derivados: Garuda, Manjaro, EndeavourOS)</b></summary>
+```bash
+curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh
+```
 
-1. **Git:**
-   ```bash
-   sudo pacman -S --needed git curl
-   ```
-2. **Miniconda:** Puedes instalarlo con el script oficial (recomendado para evitar conflictos con el Python del sistema):
-   ```bash
-   curl -O [https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh)
-   bash Miniconda3-latest-Linux-x86_64.sh
-   ```
-   Acepta inicializar Conda al final y reinicia tu terminal (o ejecuta `source ~/.bashrc` / `source ~/.zshrc`). *(Alternativamente, existe el paquete `miniconda3` en AUR).*
+Acepta inicializar Conda al final de la instalación y luego cierra y vuelve a abrir tu terminal (o ejecuta `source ~/.bashrc` / `source ~/.zshrc`).
 
 </details>
 
@@ -126,7 +109,7 @@ Para trabajar cómodo durante el bootcamp recomendamos:
 Abre tu terminal (en Windows: **Anaconda Prompt** o **Git Bash**), ve a la carpeta donde quieras guardar el proyecto y ejecuta:
 
 ```bash
-git clone [https://github.com/smadariagar/bootcamp-ia-bioinspirada-2027.git](https://github.com/smadariagar/bootcamp-ia-bioinspirada-2027.git)
+git clone https://github.com/smadariagar/bootcamp-ia-bioinspirada-2027.git
 cd bootcamp-ia-bioinspirada-2027
 ```
 
