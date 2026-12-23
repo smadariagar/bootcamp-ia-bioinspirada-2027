@@ -94,7 +94,7 @@ Si ya tienes ambos instalados, salta directo al **Paso 2**.
      ```
 2. **Instalar Miniconda (igual para todas las distribuciones):**
    ```bash
-   curl -O [https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh)
+   curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
    bash Miniconda3-latest-Linux-x86_64.sh
    ```
    Acepta inicializar Conda al final y reinicia tu terminal (o ejecuta `source ~/.bashrc` / `source ~/.zshrc`).
@@ -108,7 +108,7 @@ Si ya tienes ambos instalados, salta directo al **Paso 2**.
 Abre tu terminal *(en Windows usa **Anaconda Prompt**)*, ve a la carpeta donde guardas tus proyectos y ejecuta:
 
 ```bash
-git clone [https://github.com/smadariagar/bootcamp-ia-bioinspirada-2027.git](https://github.com/smadariagar/bootcamp-ia-bioinspirada-2027.git)
+git clone https://github.com/smadariagar/bootcamp-ia-bioinspirada-2027.git
 cd bootcamp-ia-bioinspirada-2027
 ```
 
