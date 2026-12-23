@@ -31,7 +31,9 @@ El objetivo previo al bootcamp es dejar el simulador funcionando y explorar su c
 
    [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/smadariagar/bootcamp-ia-bioinspirada-2027/blob/main/00_fase0_intro/Fase0_Explorar.ipynb)
 
-2. En el menú superior, haz clic en **Entorno de ejecución → Ejecutar todas** (o corre celda por celda con `Shift + Enter`).
+2. Ejecuta las celdas **en orden desde arriba hacia abajo** usando `Shift + Enter` (o en el menú superior: **Entorno de ejecución → Ejecutar todas**).
+   > [!NOTE]
+   > **Es normal que al ejecutar los dos primeros bloques de código no veas gráficos ni animaciones.** Las **Celdas 1 y 2** son solo de preparación: cargan el simulador y definen las funciones necesarias para correr los experimentos. Las simulaciones y resultados visuales aparecen recién a partir del **Experimento 1** (bloque 3 en adelante).
 3. Explora los 3 experimentos cambiando los parámetros indicados en cada celda.
 
 > [!WARNING]
